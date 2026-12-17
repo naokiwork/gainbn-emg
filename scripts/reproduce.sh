@@ -9,4 +9,6 @@ $PY run.py --seeds 5          # subject-grouped 6-fold ablation -> results/runs.
 $PY loso.py --seeds 3         # leave-one-subject-out           -> results/runs_loso.csv
 $PY summarize.py
 $PY summarize_loso.py
+$PY fixed_split.py          # fixed split of TinyMyo        -> results/runs_fixed.csv
+$PY summarize_fixed.py
 $PY hero.py

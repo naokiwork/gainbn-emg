@@ -3,6 +3,7 @@
 \usepackage[hidelinks]{hyperref}
 \input{loso.tex}
 \input{within.tex}
+\input{fixed.tex}
 
 \title{Calibration-Free Cross-Subject Gesture Recognition from Armband EMG\\via Gain Augmentation and Adaptive Batch Normalization}
 \author{\IEEEauthorblockN{[Author Name]}\IEEEauthorblockA{[Affiliation / Independent Researcher]\\ {[email]}}}
@@ -11,11 +12,11 @@
 \maketitle
 
 \begin{abstract}
-Surface-EMG gesture classifiers trained on some users often fail on new users, and asking each new user to record labeled calibration data is a burden.
-Recent work on the public UCI EMG gestures dataset (36 subjects, 8-channel armband) reports leave-one-subject-out accuracies of 78.2\% to 84.5\%, with some subjects below 40\%.
+Surface-EMG gesture classifiers trained on some users often fail on new users, and asking each new user to record labeled calibration data is a burden~\cite{hariri2026closedloop}.
+Recent work on the public UCI EMG gestures dataset (36 subjects, 8-channel armband) reports leave-one-subject-out accuracies of 78.2\% to 84.5\%, with some subjects below 40\%; a pretrained EMG foundation model reaches 97.1\% on a fixed subject split using 5\,s windows.
 We study a simple, calibration-free recipe: a compact 1D-CNN trained with per-channel gain augmentation, whose batch-normalization statistics are re-estimated on the new subject's \emph{unlabeled} signals at deployment (AdaBN).
 Under the same leave-one-subject-out protocol (6 gestures, 250\,ms windows) the recipe reaches \losoOurs\% mean accuracy versus \losoCNN\% for the same CNN without adaptation, improving \losoWins{} of 36 subjects, although the hardest subjects remain near 35\%; an ablation shows that test-time BN re-estimation accounts for most of the gain, while electrode-shift augmentation, a common transplant from image rotation, hurts.
-Code, run logs, and per-subject results are released to make the comparison reproducible.
+On that fixed split the recipe reaches \fixedOurs\% with 250\,ms windows and about 46k parameters. Code, run logs, and per-subject results are released to make the comparison reproducible.
 \end{abstract}
 
 \section{Introduction}
@@ -32,13 +33,15 @@ AdaBN has been applied to high-density sEMG for inter-session gesture recognitio
 \textbf{Contributions.}
 (1)~A reproducible evaluation of AdaBN plus per-channel gain augmentation (``GainBN'') on the UCI EMG gestures dataset under the leave-one-subject-out protocol of~\cite{yang2024emgbench,rafiei2026csin}, with per-subject results and run logs.
 (2)~An ablation over 5 seeds separating the effect of each component, including a negative result: circular electrode-shift augmentation lowers cross-subject accuracy by about 4 points on this dataset.
-(3)~A comparison table that places classical, deep and adapted models side by side on the same splits.
+(3)~A comparison table that places classical, deep and adapted models side by side on the same splits, plus a matched comparison with a recent EMG foundation model on its own subject split~\cite{fasulo2026tinymyo}.
 
 \section{Related Work}
 \textbf{Features and classical models.} Hudgins' TD features (mean absolute value, waveform length, zero crossings, slope sign changes) with LDA remain a strong baseline~\cite{hudgins1993,englehart2003,phinyomark2012}. Lobov et al.~\cite{lobov2018latent} introduced the dataset used here and analysed latent factors that limit sEMG interface performance.
 \textbf{Deep learning and transfer.} CNNs on raw or transformed sEMG~\cite{coteallard2019tl,atzori2014} improve within-subject accuracy, and transfer learning reduces the labeled data a new user must provide~\cite{coteallard2019tl}. EMGBench~\cite{yang2024emgbench} benchmarks out-of-distribution generalization across nine datasets including UCI EMG, reporting 78.2\% leave-one-subject-out accuracy before fine-tuning. CSIN~\cite{rafiei2026csin} learns subject-invariant representations and reports 84.48\% on the same dataset.
 \textbf{Domain adaptation for sEMG.} Approaches include domain-adversarial self-calibration across days~\cite{ganin2016dann,coteallard2020selfcal}, adversarial disentanglement of gesture and subject features~\cite{niu2025dualbranch}, recurrent-network adaptation and divergence metrics~\cite{ketyko2019rnn,ketyko2019metrics}, subspace alignment~\cite{colot2023subspace}, multi-source AdaBN on high-density EMG~\cite{du2017adabn}, and lightweight test-time adaptation including causal adaptive BN~\cite{touko2026tta}. Entropy-based test-time adaptation~\cite{wang2021tent} is a further option we do not evaluate.
-\textbf{Augmentation for wearable signals.} Scaling, jitter and rotation augmentations are standard for wearable sensors~\cite{um2017aug}; we test whether their sEMG analogues (per-channel gain, circular electrode shift) help across subjects.
+Two-stage unsupervised personalization with contrastive learning and pseudo-label fine-tuning adapts a pretrained model to a new user without source data~\cite{wang2025emgup}; with a small calibration set, few-shot transfer of a sparse-autoencoder model lifts unseen-subject accuracy from 35.1\% to 92.3\% on two-channel sEMG~\cite{hristov2026csae}. Across recording sessions, a recent study found that BN re-estimation collapses a montage-agnostic encoder, while feature-statistic alignment helps every subject~\cite{odeyemi2026sessions}, and drift-detection methods from stream learning still struggle to flag EMG domain shifts in real time~\cite{sun2025drift}. Closed-loop tests with 16 participants found that calibration-free cross-user controllers matched calibrated ones in completion rate despite lower offline accuracy~\cite{hariri2026closedloop}.
+\textbf{EMG foundation models.} Self-supervised pre-training on large EMG corpora is a newer route to cross-user generalization: PhysioWave~\cite{chen2025physiowave} uses a multi-scale wavelet Transformer, TinyMyo~\cite{fasulo2026tinymyo} a 3.6M-parameter masked-reconstruction Transformer that reports 97.1\% on UCI-EMG, and CPEP~\cite{cui2025cpep} aligns EMG with hand-pose embeddings for zero-shot gesture classification. Our recipe is complementary: it uses no external data and adds no parameters.
+\textbf{Augmentation for wearable signals.} Scaling, jitter and rotation augmentations are standard for wearable sensors~\cite{um2017aug}, and diffusion-based generators now synthesize sEMG training samples~\cite{liu2026sasgda}; we test whether their sEMG analogues (per-channel gain, circular electrode shift) help across subjects.
 
 \section{Method}
 Figure~\ref{fig:hero} summarizes the approach.
@@ -61,6 +64,7 @@ Figure~\ref{fig:hero} summarizes the approach.
 \textbf{Protocols.}
 (P1) \emph{Within-subject}: train on session 1, test on session 2 of the same subject (sanity check of the classical baseline).
 (P2) \emph{Leave-one-subject-out (LOSO)}, matched to~\cite{yang2024emgbench,rafiei2026csin}: 250\,ms windows, 50\,ms step; 36 folds; 3 seeds per CNN variant; accuracy is averaged over subjects.
+(P2b) \emph{Fixed split} of~\cite{fasulo2026tinymyo}: train on subjects 1--24, test on 31--36, with subjects 11 and 30 excluded as there; 250\,ms windows, 5 seeds.
 (P3) \emph{Subject-grouped 6-fold CV} for the full ablation (200\,ms windows, 50\,ms step, 6 subjects held out per fold, 5 seeds, 12 configurations).
 In every cross-subject protocol the test subjects contribute no data to training, and the only target data used is unlabeled (AdaBN).
 
@@ -73,6 +77,9 @@ In every cross-subject protocol the test subjects contribute no data to training
 \begin{figure*}[t]\centering\includegraphics[width=0.85\textwidth]{loso_subjects.pdf}
 \caption{Per-subject LOSO accuracy, unadapted 1D-CNN (grey) and GainBN (blue), seed-averaged. Subjects are sorted by baseline accuracy.}\label{fig:subj}\end{figure*}
 
+\input{table_fixed.tex}
+\textbf{Matched comparison with an EMG foundation model (P2b).} On the subject split of~\cite{fasulo2026tinymyo} (Table~\ref{tab:fixed}), GainBN reaches \fixedOurs\% versus \fixedCNN\% for the unadapted CNN. TinyMyo reports 97.1\% on the same test subjects, about 2 points higher, but with 5\,s input windows (20$\times$ longer, which adds latency in real-time control) and pre-training on external EMG data. Window labeling and preprocessing are not identical, so the gap is indicative. A natural next step is to apply AdaBN to a pretrained encoder.
+
 \input{table_main.tex}
 \input{table_ablation.tex}
 \textbf{Ablation (P3).} Tables~\ref{tab:main} and~\ref{tab:ablation} and Fig.~\ref{fig:res} show that AdaBN provides most of the improvement (+4.5 points over the plain CNN), while gain augmentation alone has almost no effect without adaptation (+0.2) but adds a small, consistent gain on top of AdaBN (+0.5, Wilcoxon $p<10^{-4}$ over 30 fold--seed pairs). Circular electrode-shift augmentation, which treats the armband as rotation-invariant, lowers accuracy by about 4 points with or without AdaBN, suggesting that armband placement in this dataset was consistent enough that the augmentation only destroys useful spatial information.
@@ -82,13 +89,14 @@ In every cross-subject protocol the test subjects contribute no data to training
 
 \section{Discussion and Limitations}\label{sec:limits}
 \textbf{What drives the gain.} The size of the AdaBN effect indicates that much of the inter-subject shift on this armband is captured by first- and second-order statistics of per-channel activations, consistent with the amplitude-related latent factors discussed in~\cite{lobov2018latent}.
+\textbf{Architecture dependence.} BN re-estimation is not universally safe: across recording sessions it collapsed a montage-agnostic encoder in~\cite{odeyemi2026sessions}, whereas it helps our small CNN consistently. Its benefit should be verified per architecture before deployment.
 \textbf{Limitations.} (i)~AdaBN here uses all unlabeled windows of a subject at once; an online deployment would have to estimate statistics from a short initial recording or update them causally~\cite{touko2026tta}, which we did not evaluate. (ii)~The windows contain only clean, single-gesture segments; transitions between gestures are excluded. (iii)~Published baselines are copied rather than re-run, so the comparison with~\cite{yang2024emgbench,rafiei2026csin} is indicative only. (iv)~Significance tests over fold--seed pairs are not fully independent across seeds. (v)~We evaluate one dataset and one device; results on high-density or prosthetic-user data may differ. (vi)~Adaptation does not help the weakest subjects (about 35\%), whose errors are likely not explained by activation statistics alone.
 
 \section{Conclusion}
 A calibration-free recipe, gain augmentation plus test-time BN re-estimation, substantially improves cross-subject gesture recognition on the UCI EMG armband dataset with no labeled data from the new user and no change to the network weights. Because it adds no parameters and no training cost, it is a strong, easy baseline that more elaborate cross-subject methods should report against. Code and logs: \url{https://github.com/naokiwork/gainbn-emg}.
 
 \section*{AI Assistance Disclosure}
-[Describe how AI tools were used in the code, experiments and writing, as required by the target venue's policy.]
+The experiment code, analyses, figures and manuscript text were produced with an AI assistant (Claude Opus 5.5, Anthropic) under the author's direction. All reported numbers come from the released run logs, and every reference was checked against arXiv, Crossref or publisher records. The author takes full responsibility for the content.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

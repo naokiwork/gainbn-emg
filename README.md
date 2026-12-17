@@ -29,6 +29,16 @@ Our rows: mean over 36 held-out subjects, 3 seeds.
 
 GainBN improves 28 of 36 subjects over the unadapted CNN (Wilcoxon p = 6e-6). Adaptation does **not** help the hardest subjects.
 
+**Fixed subject split of TinyMyo** (train on subjects 1–24, test on 31–36; subjects 11 and 30 excluded; 5 seeds):
+
+| Method | Window | Accuracy (%) |
+|---|---|---|
+| TinyMyo (Fasulo et al., 2025/26)*: pretrained foundation model | 5 s | 97.1 ± 0.27 |
+| 1D-CNN | 250 ms | 88.08 ± 0.54 |
+| **GainBN (ours)** | 250 ms | **95.16 ± 0.36** |
+
+GainBN is about 2 points below TinyMyo. It uses windows 20× shorter, no external pre-training data, and about 46k parameters.
+
 **Ablation** (subject-grouped 6-fold CV, 200 ms windows, 5 seeds; see `paper/table_ablation.tex`):
 - AdaBN: +4.5 points.
 - Gain augmentation: about +0.2 points on its own and +0.5 points on top of AdaBN.
@@ -43,13 +53,14 @@ PY=.venv/bin/python bash scripts/reproduce.sh     # downloads data, runs all exp
 cd paper && tectonic main.tex                    # or pdflatex + bibtex
 ```
 Runs on CPU, CUDA is not required; Apple-silicon GPUs (MPS) are used automatically.
-Every run is logged with timestamp, protocol, method, fold or subject, seed, accuracy and macro-F1 in `results/runs.csv` (6-fold) and `results/runs_loso.csv` (LOSO).
+Every run is logged with timestamp, protocol, method, fold or subject, seed, accuracy and macro-F1 in `results/runs.csv` (6-fold), `results/runs_loso.csv` (LOSO) and `results/runs_fixed.csv` (fixed split).
 
 | Path | Contents |
 |---|---|
 | `code/data.py` | Loading and windowing (label-pure windows, gestures 1–6) |
 | `code/run.py` | Classical baselines, CNN, augmentations, AdaBN; 6-fold ablation |
 | `code/loso.py` | Leave-one-subject-out protocol |
+| `code/fixed_split.py` | Fixed subject split of TinyMyo |
 | `code/summarize*.py`, `code/hero.py` | Tables and figures for the paper |
 | `paper/` | LaTeX source, figures, generated tables |
 

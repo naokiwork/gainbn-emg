@@ -1,0 +1,11 @@
+\begin{table}[t]\centering\small
+\caption{Fixed subject split of~\cite{fasulo2026tinymyo}: train on subjects 1--24, test on 31--36 (subjects 11 and 30 excluded). Our rows: 250\,ms windows, mean $\pm$ std over 5 seeds (LDA is deterministic). The TinyMyo row is copied from~\cite{fasulo2026tinymyo} and uses 5\,s windows and self-supervised pre-training on external EMG data.}\label{tab:fixed}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lccc}\toprule
+Method & Window & Acc. (\%) & Macro-F1 (\%)\\\midrule
+TinyMyo (TinyissimoMyo)~\cite{fasulo2026tinymyo} & 5\,s & 97.1 $\pm$ 0.27 & 97.08 $\pm$ 0.28\\\midrule
+TD features + LDA & 250\,ms & 86.06 & 86.09\\
+1D-CNN & 250\,ms & 88.08 $\pm$ 0.54 & 88.08 $\pm$ 0.52\\
+1D-CNN + gain aug. & 250\,ms & 88.27 $\pm$ 0.49 & 88.28 $\pm$ 0.47\\
+1D-CNN + AdaBN & 250\,ms & 94.88 $\pm$ 0.30 & 94.84 $\pm$ 0.31\\
+\textbf{GainBN (ours)} & 250\,ms & 95.16 $\pm$ 0.36 & 95.12 $\pm$ 0.37\\
+\bottomrule\end{tabular}}\end{table}
