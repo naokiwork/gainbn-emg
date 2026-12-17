@@ -1,0 +1,11 @@
+\begin{table}[t]\centering\small
+\caption{Cross-subject gesture recognition on the UCI EMG gestures dataset (36 subjects, 6 gestures, subject-grouped 6-fold CV; test subjects unseen in training). Mean $\pm$ std over 5 seeds.}\label{tab:main}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lcc}\toprule
+Method & Accuracy (\%) & Macro-F1 (\%)\\\midrule
+TD features + LDA & 80.61 $\pm$ 0.00 & 80.59 $\pm$ 0.00\\
+TD features + RF & 83.30 $\pm$ 0.10 & 83.22 $\pm$ 0.10\\
+1D-CNN & 82.47 $\pm$ 0.23 & 82.31 $\pm$ 0.24\\
+1D-CNN + AdaBN & 86.96 $\pm$ 0.20 & 86.97 $\pm$ 0.20\\
+1D-CNN + gain aug. & 82.66 $\pm$ 0.17 & 82.50 $\pm$ 0.18\\
+\textbf{GainBN (ours): gain aug. + AdaBN} & 87.44 $\pm$ 0.22 & 87.44 $\pm$ 0.21\\
+\bottomrule\end{tabular}}\end{table}

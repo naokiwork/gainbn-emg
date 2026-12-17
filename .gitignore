@@ -1,0 +1,21 @@
+# environment
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# data: downloaded by scripts/download_data.sh (CC BY 4.0, ~18 MB zip)
+data/
+
+# scratch / private
+results/runs_quick.csv
+results/*_log.txt
+NEXT_STEPS.md
+
+# LaTeX build outputs (paper PDF is attached to releases once finalized)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/main.pdf

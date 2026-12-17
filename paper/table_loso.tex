@@ -1,0 +1,12 @@
+\begin{table}[t]\centering\small
+\caption{Comparison with published results on the UCI EMG gestures dataset under leave-one-subject-out evaluation (6 gestures, 250\,ms windows, 50\,ms step). Our rows: mean over 36 subjects, $\pm$ std across subjects; 3 seeds. Published numbers are copied from the cited papers; their preprocessing may differ in details not reported.}\label{tab:loso}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lccc}\toprule
+Method & Acc. (\%) & Macro-F1 (\%) & Worst subj. (\%)\\\midrule
+EMGBench, EfficientNet (STFT)~\cite{yang2024emgbench} & 78.2 & -- & -- \\
+CSIN~\cite{rafiei2026csin} & 84.48 $\pm$ 15.74 & -- & 22.36 \\\midrule
+TD features + LDA (ours, re-run) & 80.64 $\pm$ 16.57 & 78.96 & 29.71\\
+1D-CNN (ours, re-run) & 83.08 $\pm$ 14.09 & 81.83 & 35.94\\
+1D-CNN + gain aug. & 83.47 $\pm$ 13.96 & 82.28 & 36.40\\
+1D-CNN + AdaBN~\cite{li2016adabn} & 87.78 $\pm$ 13.52 & 87.55 & 33.75\\
+\textbf{GainBN (ours)} & 88.21 $\pm$ 13.49 & 87.96 & 34.16\\
+\bottomrule\end{tabular}}\end{table}

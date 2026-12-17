@@ -1,0 +1,11 @@
+\begin{table}[t]\centering\small
+\caption{Ablation. Removing either component of GainBN lowers accuracy; adding circular electrode-shift augmentation hurts.}\label{tab:ablation}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lcc}\toprule
+Method & Accuracy (\%) & Macro-F1 (\%)\\\midrule
+\textbf{GainBN (ours): gain aug. + AdaBN} & 87.44 $\pm$ 0.22 & 87.44 $\pm$ 0.21\\
+1D-CNN + gain aug. & 82.66 $\pm$ 0.17 & 82.50 $\pm$ 0.18\\
+1D-CNN + AdaBN & 86.96 $\pm$ 0.20 & 86.97 $\pm$ 0.20\\
+1D-CNN & 82.47 $\pm$ 0.23 & 82.31 $\pm$ 0.24\\
+1D-CNN + rot. + gain aug. + AdaBN & 79.98 $\pm$ 0.27 & 79.93 $\pm$ 0.28\\
+1D-CNN + rotation aug. + AdaBN & 79.46 $\pm$ 0.43 & 79.42 $\pm$ 0.43\\
+\bottomrule\end{tabular}}\end{table}
