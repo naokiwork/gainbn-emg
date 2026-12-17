@@ -4,7 +4,7 @@ title: "GainBN: calibration-free cross-subject EMG gesture recognition"
 authors:
   - name: "[Author Name]"
 license: MIT
-repository-code: "https://github.com/[user]/gainbn-emg"
+repository-code: "https://github.com/naokiwork/gainbn-emg"
 preferred-citation:
   type: article
   title: "Calibration-Free Cross-Subject Gesture Recognition from Armband EMG via Gain Augmentation and Adaptive Batch Normalization"
